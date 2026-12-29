@@ -1,0 +1,3 @@
+224:/Users/runner/work/douyin-liquid-glass-helper/douyin-liquid-glass-helper/src/Sources/ExtraAppsMore.swift:957:55: error: 'NSDictionary' is not convertible to '[AnyHashable : Any]'
+233:** BUILD FAILED **
+236:The following build commands failed:
