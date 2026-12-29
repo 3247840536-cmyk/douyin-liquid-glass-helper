@@ -68,8 +68,11 @@ jobs:
           test -n "$APP"
           OUT_DIR="$PWD/dist" bash tools/package.sh "$APP"
           VER="$(plutil -extract CFBundleShortVersionString raw -o - "$APP/Info.plist")"
+          DISPLAY="$(plutil -extract CFBundleDisplayName raw -o - "$APP/Info.plist")"
           test "$VER" = "$VERSION"
-          mv "dist/液态玻璃助手-${VER}.ipa" "dist/${IPA_NAME}"
+          SRC="dist/${DISPLAY}-${VER}.ipa"
+          test -f "$SRC"
+          mv "$SRC" "dist/${IPA_NAME}"
           ls -lh dist/
 
       - name: 发布 GitHub Release
