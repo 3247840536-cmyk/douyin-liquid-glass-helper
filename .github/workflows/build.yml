@@ -1,0 +1,97 @@
+name: build
+
+# 拉取上游 LiquidGlassHelper-Douyin（固定提交）→ 打上抖音玻璃模块改造补丁 → macOS 编译未签名 IPA → 发 Release。
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-main
+  cancel-in-progress: true
+
+env:
+  UPSTREAM: https://github.com/mj6495204-del/LiquidGlassHelper-Douyin.git
+  UPSTREAM_SHA: 183d7add2aea184aa0b24c74819a249d316be6f6
+  VERSION: "1.0.8"
+  IPA_NAME: DouyinLiquidGlassHelper-1.0.8.ipa
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout 上游 LiquidGlassHelper-Douyin
+        run: |
+          git clone "$UPSTREAM" src
+          cd src
+          git checkout "$UPSTREAM_SHA"
+
+      - name: 解压并应用抖音模块改造补丁
+        run: |
+          base64 -D -i "$GITHUB_WORKSPACE/overlay.patch.gz.b64" | gunzip > "$RUNNER_TEMP/overlay.patch"
+          cd src
+          git apply --verbose "$RUNNER_TEMP/overlay.patch"
+          git --no-pager diff --stat
+
+      - name: 解码 PNG 资源
+        working-directory: src
+        run: |
+          find . -name '*.b64' -print0 | while IFS= read -r -d '' f; do
+            base64 -D -i "$f" -o "${f%.b64}"
+          done
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 生成 Xcode 工程
+        working-directory: src
+        run: xcodegen generate
+
+      - name: 编译（未签名）
+        working-directory: src
+        run: |
+          xcodebuild -project LiquidGlassHelper.xcodeproj -scheme LiquidGlassHelper \
+            -sdk iphoneos -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build
+
+      - name: 打包 IPA
+        working-directory: src
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP"
+          OUT_DIR="$PWD/dist" bash tools/package.sh "$APP"
+          VER="$(plutil -extract CFBundleShortVersionString raw -o - "$APP/Info.plist")"
+          test "$VER" = "$VERSION"
+          mv "dist/液态玻璃助手-${VER}.ipa" "dist/${IPA_NAME}"
+          ls -lh dist/
+
+      - name: 发布 GitHub Release
+        working-directory: src
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IPA="dist/${IPA_NAME}"
+          test -f "$IPA"
+          NOTES="按 TikTok 已验证的 ttk_tabbar_liquid_glass_config 结构，改写抖音（com.ss.iphone.ugc.Aweme）实验配置里的两个玻璃开关并同步 ab_chunk 缓存。这是数据层强开助手的 IPA，不是改包抖音；手机上需已安装官方抖音。未签名，用全能签 / AltStore / SideStore / Sideloadly 自签安装。真机效果未验证，没效果可在助手内关闭恢复。"
+          if gh release view "v${VERSION}" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "v${VERSION}" "$IPA" -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "v${VERSION}" "$IPA" -R "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "抖音液态玻璃助手 ${VERSION}" \
+              --notes "$NOTES"
+          fi
+          shasum -a 256 "$IPA"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: douyin-liquid-glass-helper-${{ github.run_number }}
+          path: src/dist/*.ipa
+          retention-days: 90
