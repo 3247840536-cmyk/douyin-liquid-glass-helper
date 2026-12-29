@@ -1,6 +1,6 @@
 name: build
 
-# 拉取上游 LiquidGlassHelper-Douyin（固定提交）→ 打上抖音透明底栏 v2 补丁 → macOS 编译未签名 IPA → 发 Release。
+# 拉取上游 LiquidGlassHelper-Douyin（固定提交）→ 打上抖音玻璃模块改造补丁 → macOS 编译未签名 IPA → 发 Release。
 on:
   push:
     branches: [ main ]
@@ -34,7 +34,7 @@ jobs:
           cd src
           git checkout "$UPSTREAM_SHA"
 
-      - name: 解压并应用抖音透明底栏 v2 补丁
+      - name: 解压并应用抖音模块改造补丁
         run: |
           curl -fsSL "$OVERLAY_URL" -o "$RUNNER_TEMP/overlay.b64"
           base64 -D -i "$RUNNER_TEMP/overlay.b64" | gunzip > "$RUNNER_TEMP/overlay.patch"
@@ -69,11 +69,28 @@ jobs:
       - name: 编译（未签名）
         working-directory: src
         run: |
+          set -o pipefail
           xcodebuild -project LiquidGlassHelper.xcodeproj -scheme LiquidGlassHelper \
             -sdk iphoneos -configuration Release \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
-            -derivedDataPath build
+            -derivedDataPath build 2>&1 | tee build.log
+
+      - name: 上传编译错误日志
+        if: failure()
+        working-directory: src
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f build.log ]; then
+            grep -nE "error:|fatal error:|BUILD FAILED|The following build commands failed|Undefined symbols|ld:" build.log | tail -100 > ../ci-error.txt || true
+            head -c 50000 ../ci-error.txt || true
+            if [ -s ../ci-error.txt ]; then
+              B64=$(base64 -i ../ci-error.txt | tr -d '\n')
+              gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/ci-error.txt" \
+                -f message="ci: compile error log" -f content="$B64" -f branch=main >/dev/null 2>&1 || true
+            fi
+          fi
 
       - name: 打包 IPA
         working-directory: src
@@ -104,7 +121,7 @@ jobs:
             if ! OUT=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
               -f tag_name="v${VERSION}" \
               -f target_commitish="${GITHUB_SHA}" \
-              -f name="抖音液态玻璃 ${VERSION}" \
+              -f name="抖音液态玻璃助手 ${VERSION}" \
               -f body="${NOTES}" 2>&1); then
               echo "::error::create release failed: $(printf '%s' "$OUT" | tr '\n' ' ' | head -c 600)"
               exit 1
@@ -119,6 +136,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: douyin-liquid-glass-2.0.0-${{ github.run_number }}
+          name: douyin-liquid-glass-helper-${{ github.run_number }}
           path: src/dist/*.ipa
           retention-days: 90
