@@ -16,7 +16,7 @@ concurrency:
 env:
   UPSTREAM: https://github.com/mj6495204-del/LiquidGlassHelper-Douyin.git
   UPSTREAM_SHA: 183d7add2aea184aa0b24c74819a249d316be6f6
-  OVERLAY_URL: https://aka.doubaocdn.com/s/TFDtOetSCc
+  OVERLAY_URL: https://aka.doubaocdn.com/s/SyT1qtzKta
   VERSION: "2.0.0"
   IPA_NAME: DouyinLiquidGlass-2.0.0.ipa
   HOMEBREW_NO_AUTO_UPDATE: "1"
