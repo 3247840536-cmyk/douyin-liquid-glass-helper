@@ -16,9 +16,9 @@ concurrency:
 env:
   UPSTREAM: https://github.com/mj6495204-del/LiquidGlassHelper-Douyin.git
   UPSTREAM_SHA: 183d7add2aea184aa0b24c74819a249d316be6f6
-  OVERLAY_URL: https://aka.doubaocdn.com/s/ot3zefizMW
-  VERSION: "3.0.0"
-  IPA_NAME: DouyinLiquidGlass-3.0.0.ipa
+  OVERLAY_URL: https://aka.doubaocdn.com/s/c3V8bZIY9A
+  VERSION: "4.0.0"
+  IPA_NAME: DouyinLiquidGlass-4.0.0.ipa
   HOMEBREW_NO_AUTO_UPDATE: "1"
   HOMEBREW_NO_INSTALL_CLEANUP: "1"
 
@@ -116,7 +116,7 @@ jobs:
           ls -la "$PWD/dist"
           test -f "$IPA"
           echo "gh: $(command -v gh || true) $(gh --version 2>&1 | head -1 || true)"
-          NOTES="单用途抖音液态玻璃助手 3.0.0。抖音现行 AB 实验存储改为 Library/AWEStorage/rocksdb（sqlite 只是旧副本），本版新增 rocksdb 副本等长补丁：定位 persistDataKey 的 NSKeyedArchiver 字典，原地翻转 feed_transparent_bottom_bar_config 四个布尔子键并重算 Snappy/SST/WAL/Blob 校验，同时继续同步 UnifyStorage.sqlite。数据层修改，不改包抖音、不注入、不自绘；需官方抖音 41.7.0。未签名，用全能签自签安装，开启前自动备份，关闭可还原。"
+          NOTES="单用途抖音液态玻璃助手 4.0.0（彻底重做）。v4 不再只改四个键：独立解析 NSKeyedArchiver 对象图，在数据库全部相关归档中同时创建/写入 feed_transparent_bottom_bar_config、feed_foldable_adaptation_config 与 7 个根级开关（透明 Tab、透明皮肤、折叠透明底栏等），并预置抖音偏好文件里的折叠身份候选键；诊断显示 rocksdb 目录实况、偏好命中数与触发器锁。数据层修改，不改包抖音、不注入、不自绘；需官方抖音 41.7.0。未签名，用全能签自签安装；开启后请开飞行模式再冷启动抖音，关闭可还原。"
           if ! gh release view "v${VERSION}" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             if ! OUT=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
               -f tag_name="v${VERSION}" \
