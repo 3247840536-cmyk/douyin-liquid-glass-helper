@@ -60,7 +60,13 @@ jobs:
           done
 
       - name: 安装 XcodeGen
-        run: brew install xcodegen
+        run: |
+          for i in 1 2 3; do
+            brew install xcodegen && break
+            echo "brew attempt $i failed, retrying..."
+            sleep 15
+          done
+          command -v xcodegen
 
       - name: 生成 Xcode 工程
         working-directory: src
