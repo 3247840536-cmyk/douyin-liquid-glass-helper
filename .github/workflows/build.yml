@@ -16,9 +16,9 @@ concurrency:
 env:
   UPSTREAM: https://github.com/mj6495204-del/LiquidGlassHelper-Douyin.git
   UPSTREAM_SHA: 183d7add2aea184aa0b24c74819a249d316be6f6
-  OVERLAY_URL: https://aka.doubaocdn.com/s/SyT1qtzKta
-  VERSION: "2.0.0"
-  IPA_NAME: DouyinLiquidGlass-2.0.0.ipa
+  OVERLAY_URL: https://aka.doubaocdn.com/s/fH5HwLSeI9
+  VERSION: "3.0.0"
+  IPA_NAME: DouyinLiquidGlass-3.0.0.ipa
   HOMEBREW_NO_AUTO_UPDATE: "1"
   HOMEBREW_NO_INSTALL_CLEANUP: "1"
 
@@ -116,7 +116,7 @@ jobs:
           ls -la "$PWD/dist"
           test -f "$IPA"
           echo "gh: $(command -v gh || true) $(gh --version 2>&1 | head -1 || true)"
-          NOTES="单用途抖音液态玻璃助手 2.0.0。改写抖音 41.7.0（com.ss.iphone.ugc.Aweme）UnifyStorage 里的真实透明底栏配置 feed_transparent_bottom_bar_config（transparent_tab_enable / transparent_inner_bottom_bar_enable / transparent_pinch_bottom_bar_enable / bottom_divider_enable），保留 NSKeyedArchiver 对象图与 bplist / ttzip(zstd) 封装，并同步 com.aweme.TTKLibraCommonManager.groupData.chunk 与 __metadata。数据层修改，不是改包抖音，也不是注入/自绘；手机上需已安装官方抖音 41.7.0。未签名，用全能签自签安装。开启前自动备份，关闭可还原。真机效果以实际设备为准。"
+          NOTES="单用途抖音液态玻璃助手 3.0.0。抖音现行 AB 实验存储改为 Library/AWEStorage/rocksdb（sqlite 只是旧副本），本版新增 rocksdb 副本等长补丁：定位 persistDataKey 的 NSKeyedArchiver 字典，原地翻转 feed_transparent_bottom_bar_config 四个布尔子键并重算 Snappy/SST/WAL/Blob 校验，同时继续同步 UnifyStorage.sqlite。数据层修改，不改包抖音、不注入、不自绘；需官方抖音 41.7.0。未签名，用全能签自签安装，开启前自动备份，关闭可还原。"
           if ! gh release view "v${VERSION}" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             if ! OUT=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
               -f tag_name="v${VERSION}" \
