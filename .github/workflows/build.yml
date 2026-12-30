@@ -16,9 +16,9 @@ concurrency:
 env:
   UPSTREAM: https://github.com/mj6495204-del/LiquidGlassHelper-Douyin.git
   UPSTREAM_SHA: 183d7add2aea184aa0b24c74819a249d316be6f6
-  OVERLAY_URL: https://aka.doubaocdn.com/s/U25t2ihxtW
-  VERSION: "5.0.0"
-  IPA_NAME: DouyinLiquidGlass-5.0.0.ipa
+  OVERLAY_URL: https://aka.doubaocdn.com/s/gxAFZLNgeQ
+  VERSION: "6.0.0"
+  IPA_NAME: DouyinLiquidGlass-6.0.0.ipa
   HOMEBREW_NO_AUTO_UPDATE: "1"
   HOMEBREW_NO_INSTALL_CLEANUP: "1"
 
@@ -124,7 +124,7 @@ jobs:
           ls -la "$PWD/dist"
           test -f "$IPA"
           echo "gh: $(command -v gh || true) $(gh --version 2>&1 | head -1 || true)"
-          NOTES="单用途抖音液态玻璃助手 5.0.0（状态修复重做版）。v5 修正了 v4 把服务端原始 Tab=1 误判为已开启、导致开关实际没有执行的根因：现在用本工具自己的写入标记 + 根键完整性判断开关状态，首次安装显示未开启；开启会重写数据库全部相关归档的透明组、折叠组与 7 个根键，并自动补齐根级/相关组内所有折叠、透明、液态玻璃、底栏相关布尔项，建立 3 个回写锁；诊断显示根键现值与自动补齐数量。数据层修改，不改包抖音、不注入、不自绘；需官方抖音 41.7.0。未签名，用全能签自签安装；开启后请断网冷启动抖音，先竖屏看，没变化再横屏试一次，关闭可还原。"
+          NOTES="单用途抖音液态玻璃助手 6.0.0（归档兼容修复版）。v6 修复 v5 在自动补齐时遇到归档内非标准字典对象直接报「归档字典类型不受支持」导致设置行完全没写入的问题：现在跳过不支持的子对象，只改可识别的布尔配置；其余保持 v5 的状态机、7 个根键、折叠组、3 个回写锁与自动补齐。数据层修改，不改包抖音、不注入、不自绘；需官方抖音 41.7.0。未签名，用全能签自签安装；开启后请断网冷启动抖音，先竖屏看，没变化再横屏试一次，关闭可还原。"
           if ! gh release view "v${VERSION}" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             if ! OUT=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
               -f tag_name="v${VERSION}" \
