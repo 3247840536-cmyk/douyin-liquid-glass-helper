@@ -14,9 +14,9 @@ jobs:
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch FairPlayed overlay v2
+      - name: Fetch FairPlayed overlay v3
         run: |
-          curl -L --fail --retry 3 -o overlay.tgz 'https://aka.doubaocdn.com/s/q6z1oGcECQ'
+          curl -L --fail --retry 3 -o overlay.tgz 'https://aka.doubaocdn.com/s/stn28zAjgL'
           tar -xzf overlay.tgz
       - name: Build unsigned FairPlayed helper IPA
         run: bash ci/build.sh
@@ -27,5 +27,5 @@ jobs:
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git add dist/FairPlayed-libSia.ipa
-          git commit -m 'build: FairPlayed libSia helper IPA v2 (runtime SC_Info restore)' || true
+          git commit -m 'build: FairPlayed libSia helper v0.2 (HD解密2)' || true
           git push
