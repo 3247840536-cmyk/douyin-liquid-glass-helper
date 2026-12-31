@@ -1,0 +1,31 @@
+name: build-fairplayed-libsia
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fairplayed-libsia.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch FairPlayed overlay
+        run: |
+          curl -L --fail --retry 3 -o overlay.tgz 'https://aka.doubaocdn.com/s/GWsfAsGnel'
+          tar -xzf overlay.tgz
+      - name: Build unsigned FairPlayed helper IPA
+        run: bash ci/build.sh
+      - name: Commit built IPA
+        run: |
+          mkdir -p dist
+          cp FairPlayed-libSia.ipa dist/FairPlayed-libSia.ipa
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add dist/FairPlayed-libSia.ipa
+          git commit -m 'build: FairPlayed libSia helper IPA' || true
+          git push
